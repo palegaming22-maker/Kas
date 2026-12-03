@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>Kas Kelas</title>
+<link rel="manifest" href='data:application/manifest+json,{"name":"Kas Kelas","short_name":"Kas","start_url":".","display":"standalone","background_color":"#ffffff","theme_color":"#0f766e","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2722%27 fill=%27%230f766e%27/%3E%3Ctext x=%2750%27 y=%2766%27 font-size=%2756%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27sans-serif%27 font-weight=%27700%27%3ERp%3C/text%3E%3C/svg%3E","sizes":"any","type":"image/svg+xml","purpose":"any"}]}'>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff;--surface:#f4f7f6;--border:#dde5e2;--border-input:#7a8a85;
+  --text:#13201d;--text-muted:#4f5f5a;--accent:#0f766e;--on-accent:#ffffff;
+  --danger:#b42318;--success:#1a7a45;--warning:#9a5b00;
+  --income:#1a7a45;--expense:#b42318;
+  --r-sm:8px;--r-md:12px;--r-lg:20px;
+  --shadow-pop:0 12px 32px rgba(19,32,29,.16);
+  --font:"Plus Jakarta Sans",Inter,system-ui,-apple-system,Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:var(--font);color:var(--text);background:var(--bg);font-size:16px;line-height:24px;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.screen{padding:16px;flex:1}
+h1{font-size:28px;line-height:34px;font-weight:700;margin:0 0 4px}
+h2{font-size:20px;line-height:28px;font-weight:600;margin:0}
+.muted{color:var(--text-muted);font-size:14px;line-height:20px}
+.stack>*+*{margin-top:16px}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+input[type=text],input[type=email],input[type=password],input[type=date],input[inputmode]{
+  width:100%;min-height:48px;padding:10px 14px;border:1.5px solid var(--border-input);border-radius:var(--r-md);background:var(--bg)}
+.btn{min-height:48px;padding:0 20px;border-radius:var(--r-md);border:1.5px solid var(--accent);background:var(--accent);color:var(--on-accent);font-weight:600;cursor:pointer;width:100%}
+.btn.secondary{background:var(--bg);color:var(--accent)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--text-muted);width:auto}
+.btn.danger{background:var(--bg);border-color:var(--danger);color:var(--danger)}
+.btn:disabled{opacity:.55;cursor:default}
+.err{color:var(--danger);font-size:14px;line-height:20px;min-height:20px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 16px;border-bottom:1px solid var(--border)}
+.top b{font-weight:700}
+.balance{background:var(--accent);color:var(--on-accent);border-radius:var(--r-lg);padding:20px}
+.balance .big{font-size:36px;line-height:40px;font-weight:800;margin:4px 0 16px;letter-spacing:-.5px}
+.balance .row{display:flex;gap:24px;font-size:14px}
+.balance .row div span{display:block;opacity:.9}
+.balance .row div b{font-size:16px}
+.list{margin-top:8px}
+.tx{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--border);padding:14px 0;min-height:64px;cursor:pointer}
+.tx .main{flex:1;min-width:0}
+.tx .note{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx .amt{font-weight:700;white-space:nowrap}
+.tx .in{color:var(--income)}.tx .out{color:var(--expense)}
+.tag{display:inline-block;font-size:12px;line-height:16px;font-weight:500;color:var(--warning);margin-left:6px}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));min-height:56px;padding:0 22px;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);font-weight:700;box-shadow:var(--shadow-pop);cursor:pointer}
+.empty{text-align:center;padding:40px 8px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--border-input);background:var(--bg);font-weight:600;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.seg .chip{border-radius:var(--r-md);min-height:48px}
+.seg .chip.out[aria-pressed=true]{background:var(--expense);border-color:var(--expense)}
+.overlay{position:fixed;inset:0;background:rgba(19,32,29,.45);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.sheet{background:var(--bg);width:100%;max-width:520px;border-radius:var(--r-lg) var(--r-lg) 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));max-height:92%;overflow:auto}
+.code{font-weight:800;letter-spacing:2px;background:var(--surface);border-radius:var(--r-sm);padding:2px 8px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:var(--text);color:var(--bg);padding:10px 16px;border-radius:var(--r-md);font-size:14px;z-index:20}
+.sep{height:1px;background:var(--border);margin:24px 0}
+@media (prefers-reduced-motion:no-preference){.sheet{animation:up .2s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(24px);opacity:0}}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL = "https://xujyxlmnthguzljtxbfn.supabase.co";
+const SUPABASE_KEY = "sb_publishable_DJcCAvV95yZZLZLl3mGtkQ_WbRJIvcF";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const S = { session:null, inst:null, role:null, txs:[], loading:true };
+const app = document.getElementById("app");
+
+/* ---------- helpers ---------- */
+function h(tag, attrs, ...kids){
+  const e = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs||{})){
+    if (v === false || v == null) continue;
+    if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k === "class") e.className = v;
+    else if (k === "text") e.textContent = v;
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c));
+  return e;
+}
+const rp = n => "Rp" + Math.abs(n).toLocaleString("id-ID");
+const pad = n => String(n).padStart(2,"0");
+const isoLocal = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parseISO = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y,m-1,d); };
+const fmtDate = s => parseISO(s).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"});
+const todayISO = () => isoLocal(new Date());
+function toast(msg){ const t = h("div",{class:"toast",role:"status",text:msg}); document.body.append(t); setTimeout(()=>t.remove(),2600); }
+function mount(...nodes){ app.replaceChildren(...nodes); }
+function niceError(e){
+  const m = (e && e.message) || "";
+  if (/Invalid login/i.test(m)) return "Email atau kata sandi salah.";
+  if (/already registered|already been registered/i.test(m)) return "Email ini sudah terdaftar. Coba masuk.";
+  if (/Password should be/i.test(m)) return "Kata sandi minimal 6 karakter.";
+  if (/kode tidak ditemukan/i.test(m)) return "Kode tidak ditemukan. Cek lagi huruf dan angkanya.";
+  if (/fetch|network/i.test(m)) return "Tidak ada koneksi. Coba lagi.";
+  return m || "Terjadi kesalahan. Coba lagi.";
+}
+
+/* ---------- data ---------- */
+async function loadMembership(){
+  const { data, error } = await sb.from("memberships")
+    .select("role, institutions(id,name,join_code)").limit(1);
+  if (error) throw error;
+  if (data && data.length){ S.role = data[0].role; S.inst = data[0].institutions; }
+  else { S.role = null; S.inst = null; }
+}
+async function loadTxs(){
+  const { data, error } = await sb.from("transactions").select("*")
+    .eq("institution_id", S.inst.id)
+    .order("transaction_date",{ascending:false}).order("created_at",{ascending:false});
+  if (error) throw error;
+  S.txs = data || [];
+}
+async function refresh(){
+  try {
+    await loadMembership();
+    if (S.inst) await loadTxs();
+  } catch(e){ toast(niceError(e)); }
+  S.loading = false;
+  render();
+}
+
+/* ---------- screens ---------- */
+function render(){
+  if (S.loading) return mount(h("div",{class:"screen"},h("p",{class:"muted",text:"Memuat…"})));
+  if (!S.session) return authScreen();
+  if (!S.inst) return startScreen();
+  return homeScreen();
+}
+
+function authScreen(){
+  let mode = "in";
+  const email = h("input",{type:"email",id:"em",autocomplete:"email",inputmode:"email"});
+  const pw = h("input",{type:"password",id:"pw",autocomplete:"current-password"});
+  const err = h("div",{class:"err",role:"alert"});
+  const go = h("button",{class:"btn",type:"button"});
+  const swap = h("button",{class:"btn ghost",type:"button"});
+  const title = h("h1"), sub = h("p",{class:"muted"});
+  function paint(){
+    title.textContent = mode==="in" ? "Masuk" : "Buat akun";
+    sub.textContent = mode==="in" ? "Catat kas kelas dengan tanggal yang tepat." : "Satu akun untuk bendahara dan pemantau.";
+    go.textContent = mode==="in" ? "Masuk" : "Daftar";
+    swap.textContent = mode==="in" ? "Belum punya akun? Daftar" : "Sudah punya akun? Masuk";
+    pw.setAttribute("autocomplete", mode==="in" ? "current-password" : "new-password");
+    err.textContent = "";
+  }
+  swap.onclick = () => { mode = mode==="in" ? "up" : "in"; paint(); };
+  go.onclick = async () => {
+    err.textContent = "";
+    if (!email.value.trim() || pw.value.length < 6){ err.textContent = "Isi email dan kata sandi (minimal 6 karakter)."; return; }
+    go.disabled = true;
+    const fn = mode==="in" ? sb.auth.signInWithPassword : sb.auth.signUp;
+    const { data, error } = await fn.call(sb.auth,{ email: email.value.trim(), password: pw.value });
+    go.disabled = false;
+    if (error){ err.textContent = niceError(error); return; }
+    if (mode==="up" && !data.session){ err.textContent = "Akun dibuat. Cek email untuk konfirmasi, lalu masuk."; }
+  };
+  paint();
+  mount(h("div",{class:"screen stack"},
+    h("div",{},title,sub),
+    h("div",{},h("label",{for:"em",text:"Email"}),email),
+    h("div",{},h("label",{for:"pw",text:"Kata sandi"}),pw),
+    err, go, swap));
+}
+
+function startScreen(){
+  const name = h("input",{type:"text",id:"nm",placeholder:"Contoh: Kelas 12 IPA 1"});
+  const code = h("input",{type:"text",id:"cd",placeholder:"6 huruf/angka",autocapitalize:"characters",maxlength:"6"});
+  const err = h("div",{class:"err",role:"alert"});
+  const mk = h("button",{class:"btn",type:"button",text:"Buat kelas"});
+  const jn = h("button",{class:"btn secondary",type:"button",text:"Gabung"});
+  mk.onclick = async () => {
+    err.textContent = "";
+    if (!name.value.trim()){ err.textContent = "Isi nama kelasnya dulu."; return; }
+    mk.disabled = true;
+    const { error } = await sb.rpc("create_institution",{ p_name: name.value.trim(), p_kind:"class" });
+    mk.disabled = false;
+    if (error){ err.textContent = niceError(error); return; }
+    await refresh();
+  };
+  jn.onclick = async () => {
+    err.textContent = "";
+    if (code.value.trim().length < 6){ err.textContent = "Kode terdiri dari 6 karakter."; return; }
+    jn.disabled = true;
+    const { error } = await sb.rpc("join_institution",{ p_code: code.value.trim() });
+    jn.disabled = false;
+    if (error){ err.textContent = niceError(error); return; }
+    await refresh();
+  };
+  mount(h("div",{class:"screen stack"},
+    h("div",{},h("h1",{text:"Mulai"}),h("p",{class:"muted",text:"Buat kelas baru sebagai bendahara, atau gabung ke kelas temanmu dengan kode."})),
+    h("div",{},h("label",{for:"nm",text:"Nama kelas"}),name),
+    mk,
+    h("div",{class:"sep"}),
+    h("div",{},h("label",{for:"cd",text:"Punya kode dari bendahara?"}),code),
+    jn, err,
+    h("button",{class:"btn ghost",type:"button",text:"Keluar",onclick:()=>sb.auth.signOut()})));
+}
+
+function homeScreen(){
+  const isT = S.role === "treasurer";
+  let inn = 0, out = 0;
+  for (const t of S.txs){ if (t.type==="in") inn += t.amount; else out += t.amount; }
+  const bal = inn - out;
+
+  const list = S.txs.length
+    ? S.txs.map(t => {
+        const late = t.transaction_date < isoLocal(new Date(t.created_at));
+        return h("button",{class:"tx",type:"button",onclick:()=>detailSheet(t)},
+          h("div",{class:"main"},
+            h("div",{class:"note"}, t.note || (t.type==="in" ? "Kas masuk" : "Kas keluar")),
+            h("div",{class:"muted"}, fmtDate(t.transaction_date), late ? h("span",{class:"tag",text:"dicatat mundur"}) : null)),
+          h("div",{class:"amt "+(t.type==="in"?"in":"out")}, (t.type==="in"?"+":"−") + rp(t.amount)));
+      })
+    : h("div",{class:"empty"},h("p",{class:"muted",text: isT ? "Belum ada catatan. Mulai dengan kas masuk pertama." : "Belum ada catatan dari bendahara."}));
+
+  const code = isT ? h("p",{class:"muted"},"Kode gabung untuk teman: ",h("span",{class:"code",text:S.inst.join_code})) : null;
+
+  mount(
+    h("div",{class:"top"},
+      h("b",{text:S.inst.name}),
+      h("button",{class:"btn ghost",type:"button",text:"Keluar",onclick:()=>sb.auth.signOut()})),
+    h("div",{class:"screen"},
+      h("div",{class:"balance"},
+        h("div",{text:"Saldo kas"}),
+        h("div",{class:"big",text:(bal<0?"−":"")+rp(bal)}),
+        h("div",{class:"row"},
+          h("div",{},h("span",{text:"Masuk"}),h("b",{text:rp(inn)})),
+          h("div",{},h("span",{text:"Keluar"}),h("b",{text:rp(out)})))),
+      code ? h("div",{style:"margin-top:12px"},code) : null,
+      h("h2",{style:"margin-top:24px",text:"Riwayat"}),
+      h("div",{class:"list"},list),
+      h("div",{style:"height:88px"})),
+    isT ? h("button",{class:"fab",type:"button",text:"+ Catat kas",onclick:addSheet}) : null);
+}
+
+function sheet(...kids){
+  const ov = h("div",{class:"overlay",onclick:e=>{ if(e.target===ov) ov.remove(); }},
+    h("div",{class:"sheet",role:"dialog","aria-modal":"true"},...kids));
+  document.body.append(ov);
+  return ov;
+}
+
+function addSheet(){
+  let type = "in", dateMode = "today";
+  const amount = h("input",{type:"text",inputmode:"numeric",id:"am",placeholder:"0",autocomplete:"off"});
+  amount.oninput = () => { const d = amount.value.replace(/\D/g,"").slice(0,12); amount.value = d ? Number(d).toLocaleString("id-ID") : ""; };
+  const note = h("input",{type:"text",id:"nt",placeholder:"Contoh: Kas minggu 3 – Rina",maxlength:"120"});
+  const dateIn = h("input",{type:"date",id:"dt",value:todayISO(),max:todayISO()});
+  const dateWrap = h("div",{style:"margin-top:8px;display:none"},dateIn);
+  const err = h("div",{class:"err",role:"alert"});
+  const bIn = h("button",{class:"chip",type:"button",text:"Kas masuk","aria-pressed":"true"});
+  const bOut = h("button",{class:"chip out",type:"button",text:"Kas keluar","aria-pressed":"false"});
+  const cT = h("button",{class:"chip",type:"button",text:"Hari ini","aria-pressed":"true"});
+  const cY = h("button",{class:"chip",type:"button",text:"Kemarin","aria-pressed":"false"});
+  const cP = h("button",{class:"chip",type:"button",text:"Pilih tanggal","aria-pressed":"false"});
+  const dateInfo = h("p",{class:"muted"});
+  function paintType(){ bIn.setAttribute("aria-pressed",type==="in"); bOut.setAttribute("aria-pressed",type==="out"); }
+  function paintDate(){
+    cT.setAttribute("aria-pressed",dateMode==="today"); cY.setAttribute("aria-pressed",dateMode==="yest"); cP.setAttribute("aria-pressed",dateMode==="pick");
+    dateWrap.style.display = dateMode==="pick" ? "block" : "none";
+    if (dateMode==="today") dateIn.value = todayISO();
+    if (dateMode==="yest"){ const d = new Date(); d.setDate(d.getDate()-1); dateIn.value = isoLocal(d); }
+    dateInfo.textContent = "Tercatat untuk " + fmtDate(dateIn.value) + ".";
+  }
+  bIn.onclick = () => { type="in"; paintType(); };
+  bOut.onclick = () => { type="out"; paintType(); };
+  cT.onclick = () => { dateMode="today"; paintDate(); };
+  cY.onclick = () => { dateMode="yest"; paintDate(); };
+  cP.onclick = () => { dateMode="pick"; paintDate(); };
+  dateIn.onchange = () => paintDate();
+  const save = h("button",{class:"btn",type:"button",text:"Simpan"});
+  const ov = sheet(
+    h("div",{class:"stack"},
+      h("h2",{text:"Catat kas"}),
+      h("div",{class:"seg"},bIn,bOut),
+      h("div",{},h("label",{for:"am",text:"Nominal (Rp)"}),amount),
+      h("div",{},h("label",{text:"Tanggal bayar"}),h("div",{class:"chips"},cT,cY,cP),dateWrap,dateInfo),
+      h("div",{},h("label",{for:"nt",text:"Catatan"}),note),
+      err, save,
+      h("button",{class:"btn ghost",type:"button",text:"Batal",onclick:()=>ov.remove(),style:"width:100%"})));
+  paintDate();
+  save.onclick = async () => {
+    err.textContent = "";
+    const n = Number(amount.value.replace(/\D/g,""));
+    if (!n){ err.textContent = "Isi nominalnya dulu."; return; }
+    if (!dateIn.value){ err.textContent = "Pilih tanggalnya."; return; }
+    save.disabled = true;
+    const { error } = await sb.from("transactions").insert({
+      institution_id: S.inst.id, type, amount: n, note: note.value.trim() || null,
+      transaction_date: dateIn.value, created_by: S.session.user.id });
+    save.disabled = false;
+    if (error){ err.textContent = niceError(error); return; }
+    ov.remove(); toast("Tersimpan"); await refresh();
+  };
+}
+
+function detailSheet(t){
+  const isT = S.role === "treasurer";
+  const ov = sheet(h("div",{class:"stack"},
+    h("h2",{text:(t.type==="in"?"+":"−")+rp(t.amount)}),
+    h("p",{},t.note || (t.type==="in" ? "Kas masuk" : "Kas keluar")),
+    h("p",{class:"muted"},"Tanggal bayar: "+fmtDate(t.transaction_date)),
+    h("p",{class:"muted"},"Dicatat: "+new Date(t.created_at).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"})),
+    isT ? h("button",{class:"btn danger",type:"button",text:"Hapus catatan",onclick:()=>confirmDelete(t,ov)}) : null,
+    h("button",{class:"btn secondary",type:"button",text:"Tutup",onclick:()=>ov.remove()})));
+}
+function confirmDelete(t,prev){
+  const ov = sheet(h("div",{class:"stack"},
+    h("h2",{text:"Hapus catatan ini?"}),
+    h("p",{class:"muted",text:"Penghapusan tetap tercatat di riwayat perubahan, jadi tidak hilang tanpa jejak."}),
+    h("button",{class:"btn danger",type:"button",text:"Hapus",onclick:async()=>{
+      const { error } = await sb.from("transactions").delete().eq("id",t.id);
+      ov.remove(); prev.remove();
+      if (error) return toast(niceError(error));
+      toast("Dihapus"); refresh();
+    }}),
+    h("button",{class:"btn secondary",type:"button",text:"Batal",onclick:()=>ov.remove()})));
+}
+
+/* ---------- start ---------- */
+sb.auth.onAuthStateChange((event, session) => {
+  S.session = session;
+  if (event === "SIGNED_OUT"){ S.inst = null; S.role = null; S.txs = []; S.loading = false; return render(); }
+  if (session) setTimeout(refresh, 0); else { S.loading = false; render(); }
+});
+sb.auth.getSession().then(({data}) => { if (!data.session){ S.loading = false; render(); } });
+</script>
+</body>
+</html>
